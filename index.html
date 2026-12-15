@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>BriefReady — Client Scope &amp; Brief Clarifier (Finale Build)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            lilac: {
+              canvas: '#FAF7FC',
+              soft: '#F4ECFA',
+              border: '#EDE5F5',
+              muted: '#6E5E80',
+              ink: '#21152E',
+            },
+            orchid: {
+              500: '#A855F7',
+              600: '#9333EA',
+              700: '#7E22CE',
+            },
+            blush: {
+              50: '#FDF2F8',
+              100: '#FCE7F3',
+              500: '#EC4899',
+              600: '#DB2777',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #FAF7FC;
+      color: #21152E;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    textarea, input, select {
+      font-size: 16px !important;
+    }
+    *:focus-visible {
+      outline: 2px solid #9333EA;
+      outline-offset: 2px;
+    }
+    .vague-chip {
+      position: relative;
+      display: inline-block;
+      background: linear-gradient(120deg, #FCE7F3 0%, #F3E8FF 100%);
+      border-bottom: 2px dashed #BE185D;
+      color: #831843;
+      font-weight: 600;
+      padding: 0 5px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .vague-chip:hover, .vague-chip:focus-visible {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(190, 24, 93, 0.2);
+    }
+    .paper-card {
+      background: #FFFFFF;
+      border: 1px solid #EDE5F5;
+      box-shadow: 0 6px 24px -8px rgba(88, 28, 135, 0.06);
+    }
+    .tap-target {
+      min-height: 44px;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlide 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Skip to Main Content for Keyboard Accessibility -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-orchid-700 focus:text-white focus:font-semibold">
+    Skip to main content
+  </a>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-lilac-border">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div aria-hidden="true" class="w-9 h-9 rounded-xl bg-gradient-to-br from-orchid-600 to-blush-500 flex items-center justify-center text-white font-extrabold text-base shadow-sm">
+            B
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-base sm:text-lg tracking-tight text-lilac-ink">BriefReady</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-lilac-soft text-orchid-700 border border-lilac-border">No-Guess Engine v3</span>
+            </div>
+            <p class="text-xs text-lilac-muted hidden sm:block">Client Scope &amp; Brief Clarifier</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Page Navigation Tabs -->
+      <nav aria-label="Primary Navigation" role="tablist" class="grid grid-cols-2 sm:flex items-center gap-1.5 bg-lilac-soft p-1 rounded-xl border border-lilac-border w-full sm:w-auto">
+        <button
+          id="tab-home"
+          role="tab"
+          aria-selected="true"
+          aria-controls="page-home"
+          onclick="switchPage('home')"
+          class="tap-target px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-white text-orchid-700 shadow-sm"
+        >
+          <span>Home</span>
+        </button>
+        <button
+          id="tab-history"
+          role="tab"
+          aria-selected="false"
+          aria-controls="page-history"
+          onclick="switchPage('history')"
+          class="tap-target px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 text-lilac-muted hover:text-lilac-ink"
+        >
+          <span>History</span>
+          <span id="history-count-badge" class="font-mono text-xs px-1.5 py-0.5 rounded-full bg-blush-100 text-blush-600" aria-label="Saved brief count">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Live Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-lilac-ink text-white text-sm font-medium shadow-lg">
+    <span id="toast-text">Copied to clipboard</span>
+  </div>
+
+  <!-- Main Content Container -->
+  <main id="main-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== PAGE 1: HOME (BRIEF ANALYZER) ==================== -->
+    <section id="page-home" role="tabpanel" aria-labelledby="tab-home" class="space-y-6">
+
+      <!-- Input Composer Card -->
+      <div class="paper-card rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-lilac-ink">Paste a Client Project Request</h1>
+            <p class="text-xs sm:text-sm text-lilac-muted">Separates confirmed facts from vague phrasing, conflicts, and missing decisions—without guessing.</p>
+          </div>
+          <button id="btn-reset" type="button" onclick="resetHome()" class="hidden self-start sm:self-auto text-xs font-semibold text-blush-600 hover:text-blush-500 underline underline-offset-4 py-1">
+            Clear &amp; Start Fresh
+          </button>
+        </div>
+
+        <!-- Multi-Domain Example Pills Above Input -->
+        <div class="mb-3" role="group" aria-label="Sample client requests">
+          <span class="block sm:inline text-xs font-semibold uppercase tracking-wider text-lilac-muted mb-1.5 sm:mb-0 sm:mr-2">Try examples:</span>
+          <div class="inline-flex flex-wrap gap-2">
+            <button type="button" onclick="loadSample('cafe')" class="tap-target sm:min-h-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-lilac-soft hover:bg-blush-100 text-orchid-700 border border-lilac-border transition">
+              1. Cafe Website
+            </button>
+            <button type="button" onclick="loadSample('mobile')" class="tap-target sm:min-h-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-lilac-soft hover:bg-blush-100 text-orchid-700 border border-lilac-border transition">
+              2. Mobile App MVP
+            </button>
+            <button type="button" onclick="loadSample('ecommerce')" class="tap-target sm:min-h-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-lilac-soft hover:bg-blush-100 text-orchid-700 border border-lilac-border transition">
+              3. E-Commerce Store
+            </button>
+            <button type="button" onclick="loadSample('branding')" class="tap-target sm:min-h-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-lilac-soft hover:bg-blush-100 text-orchid-700 border border-lilac-border transition">
+              4. Brand Identity
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty Initial Textarea -->
+        <label for="client-input" class="sr-only">Client project request message</label>
+        <textarea
+          id="client-input"
+          rows="4"
+          placeholder="Paste a client message or project request here (websites, mobile apps, e-commerce, branding, etc.)..."
+          class="w-full rounded-xl border border-lilac-border bg-lilac-canvas/70 focus:bg-white focus:border-orchid-500 focus:ring-2 focus:ring-orchid-500/20 p-3.5 text-sm sm:text-base text-lilac-ink placeholder:text-lilac-muted/70 outline-none transition resize-y"
+        ></textarea>
+
+        <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p class="text-xs text-lilac-muted">100% deterministic client-side parsing. Auto-saved to History.</p>
+          <button
+            type="button"
+            onclick="runAnalysis()"
+            class="tap-target w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-orchid-600 to-blush-500 hover:from-orchid-700 hover:to-blush-600 shadow-sm transition active:scale-[0.99]"
+          >
+            Analyze Brief
+          </button>
+        </div>
+      </div>
+
+      <!-- Analysis Results Workspace (Hidden until Analyze Brief is clicked) -->
+      <div id="results-workspace" class="hidden space-y-6 animate-in" aria-live="polite">
+
+        <!-- Compact Clarity Score + Domain Badge + Version Diff Bar -->
+        <div class="paper-card rounded-2xl p-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-3">
+            <span id="version-badge" class="font-mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-orchid-600 text-white shrink-0">v1</span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-bold text-lilac-ink">Brief Clarity Score</span>
+                <span id="clarity-score-text" class="font-mono text-sm font-bold text-orchid-700">0%</span>
+                <span id="domain-badge" class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-lilac-soft text-orchid-700 border border-lilac-border">Domain: General</span>
+              </div>
+              <p id="clarity-summary-text" class="text-xs text-lilac-muted mt-0.5">Calculating scope clarity...</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="w-full sm:w-36 h-2.5 rounded-full bg-lilac-soft overflow-hidden border border-lilac-border" role="progressbar" aria-label="Brief clarity percentage" id="clarity-progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div id="clarity-bar" class="h-full bg-gradient-to-r from-blush-500 via-orchid-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs font-mono shrink-0">
+              <span id="count-missing" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">0 Missing</span>
+              <span id="count-unclear" class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">0 Unclear</span>
+              <span id="count-confirmed" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">0 Confirmed</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- IMPROVEMENT 2: Version Snapshot History & Scope Diff Comparison (v1 vs v2+) -->
+        <div id="version-diff-card" class="hidden paper-card rounded-2xl p-4 sm:p-6 space-y-4 border-l-4 border-l-orchid-600">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-lilac-border pb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-bold text-lilac-ink">Version Snapshot &amp; Scope Diff</h2>
+                <span id="diff-summary-pill" class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Updated</span>
+              </div>
+              <p class="text-xs text-lilac-muted">Compare versions to inspect what changed after merging client replies.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <label for="diff-base-select" class="font-semibold text-lilac-muted">Compare:</label>
+              <select id="diff-base-select" onchange="renderVersionDiff()" class="rounded-lg border border-lilac-border bg-lilac-canvas px-2.5 py-1.5 text-xs font-mono text-lilac-ink"></select>
+              <span class="font-mono text-lilac-muted">→</span>
+              <select id="diff-target-select" onchange="renderVersionDiff()" class="rounded-lg border border-lilac-border bg-lilac-canvas px-2.5 py-1.5 text-xs font-mono text-lilac-ink"></select>
+            </div>
+          </div>
+
+          <div id="version-diff-body" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Split Workspace: Left Evidence Column & Right Findings/Brief Column -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- LEFT COLUMN (5 cols on desktop): Original Wording + Vague/Conflict Terms + Reply Merge -->
+          <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+
+            <!-- Original Request with Highlighted Vague/Conditional Words -->
+            <div class="paper-card rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-lilac-muted">Original Client Request</h2>
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-orchid-700 cursor-pointer select-none">
+                  <input id="toggle-highlights" type="checkbox" checked onchange="renderHighlightedRequest()" class="rounded text-orchid-600 focus:ring-orchid-500" />
+                  <span>Highlight risky terms</span>
+                </label>
+              </div>
+
+              <div id="highlighted-request-box" class="p-3.5 rounded-xl bg-lilac-canvas border border-lilac-border text-sm leading-relaxed text-lilac-ink break-words"></div>
+
+              <!-- Flagged Vague & Conditional Terms List -->
+              <div id="vague-terms-panel" class="pt-1 space-y-2">
+                <p class="text-xs font-semibold text-lilac-muted">Flagged Subjective / Conditional Terms (click for risk):</p>
+                <div id="vague-terms-list" class="flex flex-wrap gap-1.5"></div>
+                <p id="vague-term-detail" role="region" aria-live="polite" class="hidden text-xs p-2.5 rounded-lg bg-blush-50 text-blush-600 border border-blush-100"></p>
+              </div>
+            </div>
+
+            <!-- Merge Client Reply / Scope Update -->
+            <div class="paper-card rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-bold text-lilac-ink">Merge Client Reply</h2>
+                  <p class="text-xs text-lilac-muted">Creates a new snapshot (<span class="font-mono">v2+</span>) and logs resolved gaps.</p>
+                </div>
+                <button type="button" onclick="insertSampleReply()" class="text-xs font-semibold text-orchid-700 hover:text-blush-600 underline underline-offset-4 shrink-0">
+                  Insert sample reply
+                </button>
+              </div>
+
+              <label for="client-reply-input" class="sr-only">Client reply text</label>
+              <textarea
+                id="client-reply-input"
+                rows="3"
+                placeholder="e.g., We need 5 pages, launch by Dec 25, budget is ₹45,000 (or $1,200)..."
+                class="w-full rounded-xl border border-lilac-border bg-lilac-canvas/70 focus:bg-white focus:border-orchid-500 p-3 text-sm text-lilac-ink placeholder:text-lilac-muted/70 outline-none transition resize-y"
+              ></textarea>
+
+              <button
+                type="button"
+                onclick="mergeClientReply()"
+                class="tap-target w-full px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-orchid-700 bg-lilac-soft hover:bg-blush-100 border border-lilac-border transition"
+              >
+                Merge Reply &amp; Save New Version
+              </button>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN (7 cols on desktop): Separated Audit + Editable Brief + Portable Export + Questions -->
+          <div class="lg:col-span-7 space-y-6">
+
+            <!-- 1. Separated Findings: Missing, Unclear, Confirmed -->
+            <div class="paper-card rounded-2xl p-4 sm:p-6 space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-lilac-border pb-3">
+                <div>
+                  <h2 class="text-base sm:text-lg font-bold text-lilac-ink">Separated Scope Audit</h2>
+                  <p class="text-xs text-lilac-muted">Click any status badge to cycle status, or edit text inline.</p>
+                </div>
+                <button type="button" onclick="promptAddAuditItem()" class="self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-semibold bg-lilac-soft text-orchid-700 hover:bg-blush-100 border border-lilac-border transition">
+                  + Add Finding
+                </button>
+              </div>
+
+              <!-- Section A: Missing Information -->
+              <div class="space-y-2.5">
+                <div class="flex items-center gap-2">
+                  <span aria-hidden="true" class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-rose-700">1. Missing Decisions &amp; Gaps</h3>
+                </div>
+                <div id="list-missing" class="space-y-2"></div>
+              </div>
+
+              <!-- Section B: Unclear / Vague / Conflicting Statements -->
+              <div class="space-y-2.5 pt-2">
+                <div class="flex items-center gap-2">
+                  <span aria-hidden="true" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800">2. Unclear, Vague &amp; Conflicting Wording</h3>
+                </div>
+                <div id="list-unclear" class="space-y-2"></div>
+              </div>
+
+              <!-- Section C: Confirmed Facts -->
+              <div class="space-y-2.5 pt-2">
+                <div class="flex items-center gap-2">
+                  <span aria-hidden="true" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700">3. Confirmed Requirements</h3>
+                </div>
+                <div id="list-confirmed" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <!-- 2. Editable "To be confirmed" Draft Brief & Deliverables Checklist + Portable Export (IMPROVEMENT 3) -->
+            <div class="paper-card rounded-2xl p-4 sm:p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-lilac-border pb-3">
+                <div>
+                  <h2 class="text-base sm:text-lg font-bold text-lilac-ink">Editable Draft Brief &amp; Checklist</h2>
+                  <p class="text-xs text-lilac-muted">Built strictly from confirmed quotes. Unsettled fields stay <span class="font-mono text-blush-600">To be confirmed</span>.</p>
+                </div>
+                <!-- Portable Export Action Bar -->
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0" role="group" aria-label="Export brief options">
+                  <button
+                    type="button"
+                    onclick="copyDraftBrief()"
+                    class="tap-target sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-orchid-600 hover:bg-orchid-700 transition"
+                  >
+                    Copy Text
+                  </button>
+                  <button
+                    type="button"
+                    onclick="exportMarkdown()"
+                    class="tap-target sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-lilac-soft hover:bg-blush-100 text-orchid-700 border border-lilac-border transition font-mono"
+                    title="Download structured Markdown (.md) file"
+                  >
+                    .MD
+                  </button>
+                  <button
+                    type="button"
+                    onclick="exportJSON()"
+                    class="tap-target sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-lilac-soft hover:bg-blush-100 text-orchid-700 border border-lilac-border transition font-mono"
+                    title="Download structured JSON (.json) file"
+                  >
+                    .JSON
+                  </button>
+                </div>
+              </div>
+
+              <!-- Editable Structured Brief Fields -->
+              <div id="brief-fields-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+              <!-- Deliverables Checklist -->
+              <div class="pt-2 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-lilac-muted">Deliverables Checklist</h3>
+                  <button type="button" onclick="addChecklistItem()" class="text-xs font-semibold text-orchid-700 hover:text-blush-600">
+                    + Add Deliverable
+                  </button>
+                </div>
+                <div id="deliverables-checklist" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <!-- 3. Prioritised Follow-Up Questions for the Client -->
+            <div class="paper-card rounded-2xl p-4 sm:p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-lilac-border pb-3">
+                <div>
+                  <h2 class="text-base sm:text-lg font-bold text-lilac-ink">Prioritised Client Questions</h2>
+                  <p class="text-xs text-lilac-muted">Ranked P1 → P3 to resolve scope blockers before quoting.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onclick="copyPrioritisedQuestionsOnly()"
+                    class="tap-target sm:min-h-0 px-3 py-2 rounded-xl text-xs font-semibold text-orchid-700 bg-lilac-soft hover:bg-blush-100 border border-lilac-border transition"
+                  >
+                    Copy Questions List
+                  </button>
+                  <button
+                    type="button"
+                    onclick="copyClientQuestions()"
+                    class="tap-target sm:min-h-0 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-orchid-600 to-blush-500 hover:opacity-95 transition"
+                  >
+                    Copy Client Message
+                  </button>
+                </div>
+              </div>
+
+              <div id="prioritised-questions-list" class="space-y-2"></div>
+
+              <div class="pt-1">
+                <label for="editable-client-message" class="block text-xs font-semibold text-lilac-muted mb-1.5">Editable Client Follow-Up Message:</label>
+                <textarea
+                  id="editable-client-message"
+                  rows="6"
+                  class="w-full rounded-xl border border-lilac-border bg-lilac-canvas/70 focus:bg-white focus:border-orchid-500 p-3 text-xs sm:text-sm text-lilac-ink leading-relaxed outline-none transition resize-y"
+                ></textarea>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: HISTORY ==================== -->
+    <section id="page-history" role="tabpanel" aria-labelledby="tab-history" class="hidden space-y-5 animate-in">
+      <div class="paper-card rounded-2xl p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-lilac-ink">Saved Brief History</h1>
+          <p class="text-xs sm:text-sm text-lilac-muted">Automatically saved briefs &amp; version snapshots. Select entries to delete specific items.</p>
+        </div>
+
+        <div id="history-actions" class="flex items-center gap-2 self-start sm:self-auto">
+          <button
+            id="btn-toggle-select"
+            type="button"
+            onclick="toggleSelectMode()"
+            class="tap-target sm:min-h-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-lilac-soft text-orchid-700 hover:bg-blush-100 border border-lilac-border transition"
+          >
+            Select
+          </button>
+          <button
+            id="btn-delete-selected"
+            type="button"
+            onclick="deleteSelectedHistory()"
+            class="hidden tap-target sm:min-h-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 transition"
+          >
+            Delete Selected (<span id="selected-count">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <div id="history-empty-state" class="paper-card rounded-2xl p-10 text-center space-y-2">
+        <p class="text-base font-bold text-lilac-ink">No saved briefs yet</p>
+        <p class="text-xs sm:text-sm text-lilac-muted max-w-md mx-auto">Analyze a client request on the Home tab and it will automatically appear here.</p>
+      </div>
+
+      <div id="history-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== MULTI-DOMAIN SAMPLE DATA ====================
+    const SAMPLES = {
+      cafe: "Hi! Need a modern website for our cafe quickly. Should look clean, have our menu, maybe online orders or table booking, and work great on mobile. Let me know cost and when we can launch ASAP.",
+      mobile: "We want a simple mobile app for iOS and Android for our fitness studio before next month, though we might start with web first. Members should see class schedules and trainers, and maybe pay online. Budget is around ₹40k or $500 if possible. Keep it sleek and user-friendly.",
+      ecommerce: "Looking to launch an online store for our handmade skincare brand soon. Needs product catalog, cart, and Razorpay or Stripe checkout. Not sure on exact SKU count yet—maybe 25 products—and we haven't written product descriptions. Send quote when ready.",
+      branding: "Need a fresh brand identity and logo package for our tech startup in 2 weeks. Should feel premium and minimalist, with color palette, typography, and social media templates. Budget is fifteen thousand rupees, but let us know if more is needed."
+    };
+
+    const SAMPLE_REPLIES = {
+      cafe: "We need 5 pages (Home, Menu, About, Gallery, Contact). Menu will be a downloadable PDF plus text list. Skip online orders for now, just add a simple table booking form. Launch by Dec 25, and our budget is $1,200. We have our logo and food photos ready.",
+      mobile: "Let's build a cross-platform Android & iOS MVP with 5 screens (Login, Schedule, Trainers, Booking, Profile). Skip online payments in v1—just class schedule and trial booking. Target launch is Jan 20, approved budget is ₹55,000, and we will provide trainer photos by Monday.",
+      ecommerce: "We will start with 25 products across 4 collections. We will provide all product photos and descriptions by Friday. Integrate Razorpay checkout only. Target launch is Jan 15, and our budget is $1,800.",
+      branding: "Deliverables confirmed: primary logo, monochrome mark, brand color & typography guide, and 6 editable social media templates. We will share competitor references tomorrow. Final delivery by Dec 28, budget confirmed at ₹18,000."
+    };
+
+    const VAGUE_DICTIONARY = {
+      "modern": "Subjective aesthetic — could mean minimalist editorial, bold typography, or animated layouts.",
+      "quickly": "Unquantified timeline — needs an exact calendar launch date or milestone deadline.",
+      "clean": "Subjective visual preference — requires reference sites or brand guidelines.",
+      "maybe": "Uncommitted scope — optional features significantly alter build effort and pricing.",
+      "might": "Conditional scope — undecided platform or feature path creates conflicting estimates.",
+      "asap": "No concrete deadline — creates misaligned launch expectations.",
+      "simple": "Ambiguous complexity — needs exact page/screen count and feature boundaries.",
+      "before next month": "Relative date — clarify exact target launch date and content handover cutoff.",
+      "sleek": "Subjective style term — clarify color palette, typography, and layout references.",
+      "user-friendly": "Unmeasurable quality goal — specify target user flows and accessibility expectations.",
+      "soon": "Open-ended timeframe — needs a fixed target delivery date.",
+      "premium": "Subjective brand feel — clarify visual references and polish expectations.",
+      "minimalist": "Subjective design style — clarify visual examples and layout density.",
+      "fresh": "Subjective creative direction — requires moodboard or competitor references.",
+      "not sure": "Unsettled scope decision — lock exact count before quoting.",
+      "if possible": "Conditional constraint — clarifies that budget or timeline is flexible rather than fixed."
+    };
+
+    // ==================== STATE ====================
+    const STORAGE_KEY = "briefready_history_v3";
+    let currentAudit = null;
+    let activeSampleKey = null;
+    let selectMode = false;
+    let selectedIds = new Set();
+
+    // ==================== NAVIGATION ====================
+    function switchPage(page) {
+      const homeEl = document.getElementById("page-home");
+      const histEl = document.getElementById("page-history");
+      const tabHome = document.getElementById("tab-home");
+      const tabHist = document.getElementById("tab-history");
+
+      if (page === "home") {
+        homeEl.classList.remove("hidden");
+        histEl.classList.add("hidden");
+        tabHome.setAttribute("aria-selected", "true");
+        tabHist.setAttribute("aria-selected", "false");
+        tabHome.className = "tap-target px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-white text-orchid-700 shadow-sm";
+        tabHist.className = "tap-target px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 text-lilac-muted hover:text-lilac-ink";
+      } else {
+        homeEl.classList.add("hidden");
+        histEl.classList.remove("hidden");
+        tabHist.setAttribute("aria-selected", "true");
+        tabHome.setAttribute("aria-selected", "false");
+        tabHist.className = "tap-target px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-white text-orchid-700 shadow-sm";
+        tabHome.className = "tap-target px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 text-lilac-muted hover:text-lilac-ink";
+        renderHistory();
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2600);
+    }
+
+    // ==================== SAMPLE & RESET ====================
+    function loadSample(key) {
+      activeSampleKey = key;
+      const input = document.getElementById("client-input");
+      input.value = SAMPLES[key];
+      input.focus();
+    }
+
+    function resetHome() {
+      currentAudit = null;
+      activeSampleKey = null;
+      document.getElementById("client-input").value = "";
+      document.getElementById("client-reply-input").value = "";
+      document.getElementById("results-workspace").classList.add("hidden");
+      document.getElementById("btn-reset").classList.add("hidden");
+      document.getElementById("version-diff-card").classList.add("hidden");
+    }
+
+    function insertSampleReply() {
+      const replyBox = document.getElementById("client-reply-input");
+      if (activeSampleKey && SAMPLE_REPLIES[activeSampleKey]) {
+        replyBox.value = SAMPLE_REPLIES[activeSampleKey];
+      } else {
+        replyBox.value = "We need 5 pages total, we will provide all text and logo assets by Friday, launch deadline is Dec 25, and our budget is ₹45,000 ($1,200).";
+      }
+      replyBox.focus();
+    }
+
+    // ==================== IMPROVEMENT 1: MULTI-DOMAIN DETERMINISTIC EXTRACTOR ====================
+    function detectDomain(rawText) {
+      if (/(online store|e-?commerce|sku|product catalog|cart|checkout|razorpay|stripe|collections)/i.test(rawText)) {
+        return "E-Commerce Store";
+      }
+      if (/(mobile app|ios|android|cross-platform|screens)/i.test(rawText)) {
+        return "Mobile App MVP";
+      }
+      if (/(brand identity|logo package|logo|typography|color palette|social media templates|branding)/i.test(rawText)) {
+        return "Brand & Design";
+      }
+      if (/(website|web app|agency site|pages)/i.test(rawText)) {
+        return "Website / Web App";
+      }
+      return "General Project";
+    }
+
+    function extractAuditFromText(rawText) {
+      const items = [];
+      const vagueFound = [];
+      const domain = detectDomain(rawText);
+
+      Object.keys(VAGUE_DICTIONARY).forEach(term => {
+        const regex = new RegExp(`\\b${term.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}\\b`, "i");
+        const match = rawText.match(regex);
+        if (match) {
+          vagueFound.push({ term: match[0], reason: VAGUE_DICTIONARY[term] });
+        }
+      });
+
+      function exactQuote(pattern) {
+        const m = rawText.match(pattern);
+        return m ? m[0] : null;
+      }
+
+      // 1. Core Deliverable / Domain Platform
+      const deliverableQuote = exactQuote(/(modern\s+website|responsive\s+website|website|cross-platform\s+Android\s*&\s*iOS\s+MVP|mobile\s+app(?:\s+for\s+iOS\s+and\s+Android)?|online\s+store|brand\s+identity(?:\s+and\s+logo\s+package)?|logo\s+package|agency\s+site|web\s+app)/i);
+      if (deliverableQuote) {
+        items.push({
+          id: uid(),
+          status: "confirmed",
+          category: "Deliverables",
+          text: `Core deliverable (${domain}): ${deliverableQuote}`,
+          quote: deliverableQuote
+        });
+      } else {
+        items.push({
+          id: uid(),
+          status: "missing",
+          category: "Deliverables",
+          text: "Primary deliverable type or target platform not specified",
+          quote: null
+        });
+      }
+
+      // 2. Conflicting / Dual-Platform Ambiguity Detection
+      const conflictQuote = exactQuote(/(though we might start with web first|app or website|or\s+\$[0-9,]+|Razorpay or Stripe)/i);
+      if (conflictQuote) {
+        items.push({
+          id: uid(),
+          status: "unclear",
+          category: "Scope Conflict",
+          text: `Alternative or conflicting option stated ("${conflictQuote}") — lock single choice`,
+          quote: conflictQuote
+        });
+      }
+
+      // 3. Scope Sizing (Pages, Screens, SKUs, Templates)
+      const sizeQuote = exactQuote(/(\d+\s*(?:pages?|screens?|products?|collections?|templates?|case\s+study\s+pages?))/i);
+      if (sizeQuote) {
+        items.push({
+          id: uid(),
+          status: "confirmed",
+          category: "Deliverables",
+          text: `Quantified scope size: ${sizeQuote}`,
+          quote: sizeQuote
+        });
+      } else {
+        const unsettledSize = exactQuote(/(not sure on exact (?:page|sku) count(?: yet)?)/i);
+        items.push({
+          id: uid(),
+          status: unsettledSize ? "unclear" : "missing",
+          category: "Deliverables",
+          text: "Exact count of pages, screens, SKUs, or design assets is unsettled",
+          quote: unsettledSize || null
+        });
+      }
+
+      // 4. Multi-Domain Confirmed Features
+      const featurePatterns = [
+        { rx: /(have our menu|menu(?:\s+will\s+be\s+a\s+downloadable\s+PDF(?:\s+plus\s+text\s+list)?)?)/i, label: "Menu presentation & format" },
+        { rx: /(work great on mobile|mobile)/i, label: "Mobile responsiveness" },
+        { rx: /(class schedules(?: and trainers)?|class schedule)/i, label: "Class schedules & trainer profiles" },
+        { rx: /(product catalog(?:,\s*cart)?)/i, label: "Product catalog & shopping cart" },
+        { rx: /(Razorpay checkout only|Razorpay|Stripe)/i, label: "Payment gateway integration" },
+        { rx: /(primary logo,\s*monochrome mark|color palette,\s*typography|brand color\s*&\s*typography guide)/i, label: "Core brand identity & style guide" },
+        { rx: /(social media templates)/i, label: "Social media template kit" },
+        { rx: /(contact form|table booking form|trial signup form|trial booking)/i, label: "Lead / booking form" }
+      ];
+      featurePatterns.forEach(fp => {
+        const q = exactQuote(fp.rx);
+        if (q) {
+          items.push({
+            id: uid(),
+            status: "confirmed",
+            category: "Features",
+            text: fp.label,
+            quote: q
+          });
+        }
+      });
+
+      // 5. Conditional / Uncertain Features ("maybe ..." or "might ...")
+      const maybeQuote = exactQuote(/((?:maybe|might)\s+[^.,;!?]+)/i);
+      if (maybeQuote) {
+        items.push({
+          id: uid(),
+          status: "unclear",
+          category: "Features",
+          text: `Conditional / undecided feature ("${maybeQuote}")`,
+          quote: maybeQuote
+        });
+      }
+
+      // 6. Subjective Design Direction
+      const styleQuote = exactQuote(/(modern|clean|sleek|premium|user-friendly|minimalist|fresh)/i);
+      if (styleQuote) {
+        items.push({
+          id: uid(),
+          status: "unclear",
+          category: "Design",
+          text: `Subjective visual direction ("${styleQuote}") needs concrete references`,
+          quote: styleQuote
+        });
+      }
+
+      // 7. Timeline / Deadline
+      const explicitDateQuote = exactQuote(/(by\s+[A-Za-z]+\s+\d+|in\s+\d+\s+(?:weeks?|days?)|by\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday))/i);
+      const vagueTimeQuote = exactQuote(/(quickly|ASAP|before next month|soon)/i);
+      if (explicitDateQuote) {
+        items.push({
+          id: uid(),
+          status: "confirmed",
+          category: "Timeline",
+          text: `Target delivery timeline: ${explicitDateQuote}`,
+          quote: explicitDateQuote
+        });
+      } else if (vagueTimeQuote) {
+        items.push({
+          id: uid(),
+          status: "unclear",
+          category: "Timeline",
+          text: `Urgency mentioned ("${vagueTimeQuote}") without an exact calendar date`,
+          quote: vagueTimeQuote
+        });
+      } else {
+        items.push({
+          id: uid(),
+          status: "missing",
+          category: "Timeline",
+          text: "Target launch date and milestone schedule not stated",
+          quote: null
+        });
+      }
+
+      // 8. Multi-Currency & Worded Budget Parsing
+      const explicitBudgetQuote = exactQuote(/((?:₹|\$|INR\s*|USD\s*)\s*[\d,]+(?:\s*k)?|\b\d+\s*k\b|(?:fifteen|twenty|thirty|forty|fifty|ten|five)\s+thousand\s+(?:rupees|dollars))/i);
+      const conditionalBudget = exactQuote(/(if possible|but let us know if more is needed)/i);
+      const quoteReq = exactQuote(/(let me know cost|what would this cost|send quote(?: when ready)?)/i);
+
+      if (explicitBudgetQuote && conditionalBudget) {
+        items.push({
+          id: uid(),
+          status: "unclear",
+          category: "Budget",
+          text: `Tentative budget stated (${explicitBudgetQuote} — "${conditionalBudget}")`,
+          quote: `${explicitBudgetQuote} (${conditionalBudget})`
+        });
+      } else if (explicitBudgetQuote) {
+        items.push({
+          id: uid(),
+          status: "confirmed",
+          category: "Budget",
+          text: `Approved budget: ${explicitBudgetQuote}`,
+          quote: explicitBudgetQuote
+        });
+      } else if (quoteReq) {
+        items.push({
+          id: uid(),
+          status: "unclear",
+          category: "Budget",
+          text: `Client requested a quote ("${quoteReq}") with no budget range provided`,
+          quote: quoteReq
+        });
+      } else {
+        items.push({
+          id: uid(),
+          status: "missing",
+          category: "Budget",
+          text: "Budget range and payment milestones not stated",
+          quote: null
+        });
+      }
+
+      // 9. Content & Assets Responsibility
+      const missingContentQuote = exactQuote(/(haven't written product descriptions|no copy yet)/i);
+      const contentProvided = exactQuote(/(have our logo and food photos ready|provide trainer photos by Monday|provide all product photos and descriptions by Friday|provide all text and logo assets by Friday|share competitor references tomorrow)/i);
+
+      if (missingContentQuote) {
+        items.push({
+          id: uid(),
+          status: "missing",
+          category: "Content & Assets",
+          text: `Content gap explicitly flagged ("${missingContentQuote}") — clarify copywriter owner`,
+          quote: missingContentQuote
+        });
+      } else if (contentProvided) {
+        items.push({
+          id: uid(),
+          status: "confirmed",
+          category: "Content & Assets",
+          text: `Client-supplied assets confirmed (${contentProvided})`,
+          quote: contentProvided
+        });
+      } else {
+        items.push({
+          id: uid(),
+          status: "missing",
+          category: "Content & Assets",
+          text: "Copywriting, photography, logo files, and content owner not stated",
+          quote: null
+        });
+      }
+
+      // 10. Definition of Done / Handover
+      const hostingMention = exactQuote(/(hosting|domain|deployment|handoff|store launch)/i);
+      if (!hostingMention) {
+        items.push({
+          id: uid(),
+          status: "missing",
+          category: "Definition of Done",
+          text: "Domain/hosting setup, deployment handoff, and final acceptance criteria not stated",
+          quote: null
+        });
+      }
+
+      const briefFields = buildBriefFields(items, domain);
+      const checklist = buildChecklist(items);
+      const questions = buildPrioritisedQuestions(items);
+
+      return {
+        id: "brief_" + Date.now(),
+        version: 1,
+        domain,
+        timestamp: new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }),
+        rawText: rawText.trim(),
+        vagueFound,
+        items,
+        briefFields,
+        checklist,
+        questions,
+        snapshots: []
+      };
+    }
+
+    function createSnapshot(auditObj) {
+      return {
+        version: auditObj.version,
+        timestamp: auditObj.timestamp,
+        domain: auditObj.domain,
+        rawText: auditObj.rawText,
+        items: JSON.parse(JSON.stringify(auditObj.items)),
+        briefFields: JSON.parse(JSON.stringify(auditObj.briefFields))
+      };
+    }
+
+    function buildBriefFields(items, domain) {
+      const confirmed = items.filter(i => i.status === "confirmed");
+      const findConfirmed = (cat) => confirmed.filter(i => i.category === cat).map(i => i.text).join("; ");
+
+      return [
+        { label: "Project Domain", value: domain || "General Project" },
+        { label: "Project Deliverable", value: findConfirmed("Deliverables") || "To be confirmed" },
+        { label: "Confirmed Features", value: findConfirmed("Features") || "To be confirmed" },
+        { label: "Visual & Design Spec", value: findConfirmed("Design") || "To be confirmed" },
+        { label: "Target Launch Date", value: findConfirmed("Timeline") || "To be confirmed" },
+        { label: "Approved Budget", value: findConfirmed("Budget") || "To be confirmed" },
+        { label: "Content & Asset Owner", value: findConfirmed("Content & Assets") || "To be confirmed" }
+      ];
+    }
+
+    function buildChecklist(items) {
+      const list = [];
+      items.forEach(item => {
+        if (item.status === "confirmed") {
+          list.push({ id: uid(), text: item.text, status: "Confirmed", done: false });
+        } else {
+          list.push({ id: uid(), text: `${item.category}: ${item.text}`, status: "To be confirmed", done: false });
+        }
+      });
+      return list;
+    }
+
+    function buildPrioritisedQuestions(items) {
+      const qs = [];
+      items.forEach(item => {
+        if (item.status === "confirmed") return;
+        let priority = "P2";
+        let qText = "";
+
+        if (item.category === "Deliverables" || item.category === "Features" || item.category === "Scope Conflict") {
+          priority = "P1";
+          if (item.category === "Scope Conflict") {
+            qText = `Which option should we lock in for v1: ${item.quote}?`;
+          } else if (item.text.toLowerCase().includes("count") || item.text.toLowerCase().includes("page")) {
+            qText = "How many exact pages, screens, or products/assets do we need for launch?";
+          } else if (item.quote && /^(maybe|might)/i.test(item.quote)) {
+            qText = `Should "${item.quote.replace(/^(maybe|might)\s+/i, "")}" be included in v1, or saved for a later phase?`;
+          } else {
+            qText = `Could you confirm the exact deliverable scope for: ${item.text}?`;
+          }
+        } else if (item.category === "Timeline" || item.category === "Budget") {
+          priority = "P2";
+          if (item.category === "Timeline") {
+            qText = "What exact calendar date are you targeting for launch, and are there any hard event deadlines?";
+          } else {
+            qText = "What is your confirmed target budget range so we can align the v1 scope accordingly?";
+          }
+        } else {
+          priority = "P3";
+          if (item.category === "Content & Assets") {
+            qText = "Will you provide the final text copy, logo files, and photos—or should content creation be included?";
+          } else if (item.category === "Design") {
+            qText = "Can you share 2–3 reference links whose look and feel match what you have in mind?";
+          } else {
+            qText = "Do you already have a domain/hosting account or store credentials, and what defines final sign-off?";
+          }
+        }
+
+        if (!qs.some(existing => existing.text === qText)) {
+          qs.push({ priority, text: qText });
+        }
+      });
+
+      const order = { P1: 1, P2: 2, P3: 3 };
+      return qs.sort((a, b) => order[a.priority] - order[b.priority]);
+    }
+
+    // ==================== RUN ANALYSIS & MERGE (WITH VERSION SNAPSHOTS) ====================
+    function runAnalysis() {
+      const raw = document.getElementById("client-input").value.trim();
+      if (!raw) {
+        showToast("Please paste a client request or choose an example first.");
+        document.getElementById("client-input").focus();
+        return;
+      }
+
+      currentAudit = extractAuditFromText(raw);
+      currentAudit.snapshots = [createSnapshot(currentAudit)];
+
+      document.getElementById("results-workspace").classList.remove("hidden");
+      document.getElementById("btn-reset").classList.remove("hidden");
+      renderAll();
+      saveAuditToHistory(currentAudit);
+      showToast("Brief analyzed & saved (v1)");
+    }
+
+    function mergeClientReply() {
+      if (!currentAudit) return;
+      const reply = document.getElementById("client-reply-input").value.trim();
+      if (!reply) {
+        showToast("Paste or insert a client reply first.");
+        return;
+      }
+
+      const previousSnapshots = currentAudit.snapshots && currentAudit.snapshots.length
+        ? JSON.parse(JSON.stringify(currentAudit.snapshots))
+        : [createSnapshot(currentAudit)];
+
+      const combinedText = `${currentAudit.rawText}\n\n[Client Reply]: ${reply}`;
+      const updated = extractAuditFromText(combinedText);
+      updated.id = currentAudit.id;
+      updated.version = currentAudit.version + 1;
+      updated.timestamp = new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      updated.snapshots = [...previousSnapshots, createSnapshot(updated)];
+
+      currentAudit = updated;
+      document.getElementById("client-reply-input").value = "";
+      renderAll();
+      saveAuditToHistory(currentAudit);
+      showToast(`Merged reply — saved snapshot v${currentAudit.version}`);
+    }
+
+    // ==================== IMPROVEMENT 2: VERSION DIFF RENDERER ====================
+    function setupVersionDiffControls() {
+      const diffCard = document.getElementById("version-diff-card");
+      if (!currentAudit || !currentAudit.snapshots || currentAudit.snapshots.length < 2) {
+        diffCard.classList.add("hidden");
+        return;
+      }
+
+      diffCard.classList.remove("hidden");
+      const baseSel = document.getElementById("diff-base-select");
+      const targetSel = document.getElementById("diff-target-select");
+
+      const optionsHtml = currentAudit.snapshots.map((s, idx) =>
+        `<option value="${idx}">v${s.version} (${escapeHtml(s.timestamp)})</option>`
+      ).join("");
+
+      baseSel.innerHTML = optionsHtml;
+      targetSel.innerHTML = optionsHtml;
+
+      baseSel.value = String(currentAudit.snapshots.length - 2);
+      targetSel.value = String(currentAudit.snapshots.length - 1);
+      renderVersionDiff();
+    }
+
+    function renderVersionDiff() {
+      const baseIdx = parseInt(document.getElementById("diff-base-select").value, 10);
+      const targetIdx = parseInt(document.getElementById("diff-target-select").value, 10);
+      const baseSnap = currentAudit.snapshots[baseIdx];
+      const targetSnap = currentAudit.snapshots[targetIdx];
+      const bodyEl = document.getElementById("version-diff-body");
+      const pillEl = document.getElementById("diff-summary-pill");
+
+      if (!baseSnap || !targetSnap) return;
+
+      const changes = [];
+
+      targetSnap.briefFields.forEach(tf => {
+        const bf = baseSnap.briefFields.find(f => f.label === tf.label);
+        const oldVal = bf ? bf.value : "To be confirmed";
+        if (oldVal !== tf.value) {
+          changes.push({
+            type: oldVal === "To be confirmed" ? "resolved" : "updated",
+            label: tf.label,
+            from: oldVal,
+            to: tf.value
+          });
+        }
+      });
+
+      const baseConfirmedTexts = new Set(baseSnap.items.filter(i => i.status === "confirmed").map(i => i.text));
+      targetSnap.items.filter(i => i.status === "confirmed" && !baseConfirmedTexts.has(i.text)).forEach(item => {
+        changes.push({
+          type: "new-confirmed",
+          label: item.category,
+          from: "Not confirmed in v" + baseSnap.version,
+          to: `${item.text}${item.quote ? ` — QUOTED: "${item.quote}"` : ""}`
+        });
+      });
+
+      pillEl.textContent = `${changes.length} change${changes.length === 1 ? "" : "s"} (v${baseSnap.version} → v${targetSnap.version})`;
+
+      if (changes.length === 0) {
+        bodyEl.innerHTML = `<p class="text-xs text-lilac-muted bg-lilac-canvas p-3 rounded-xl border border-lilac-border">No field differences between v${baseSnap.version} and v${targetSnap.version}.</p>`;
+        return;
+      }
+
+      bodyEl.innerHTML = changes.map(ch => `
+        <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200 text-xs space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 uppercase">${ch.type === "resolved" ? "Resolved TBC" : "Confirmed"}</span>
+            <span class="font-bold text-lilac-ink">${escapeHtml(ch.label)}</span>
+          </div>
+          <div class="font-mono text-[11px] text-rose-700 line-through break-words">- ${escapeHtml(ch.from)}</div>
+          <div class="font-mono text-[11px] text-emerald-800 font-semibold break-words">+ ${escapeHtml(ch.to)}</div>
+        </div>
+      `).join("");
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderAll() {
+      if (!currentAudit) return;
+
+      document.getElementById("version-badge").textContent = `v${currentAudit.version}`;
+      document.getElementById("domain-badge").textContent = `Domain: ${currentAudit.domain || "General"}`;
+
+      const total = currentAudit.items.length || 1;
+      const confirmedCount = currentAudit.items.filter(i => i.status === "confirmed").length;
+      const unclearCount = currentAudit.items.filter(i => i.status === "unclear").length;
+      const missingCount = currentAudit.items.filter(i => i.status === "missing").length;
+
+      const score = Math.round(((confirmedCount + unclearCount * 0.35) / total) * 100);
+      document.getElementById("clarity-score-text").textContent = `${score}%`;
+      document.getElementById("clarity-bar").style.width = `${score}%`;
+      document.getElementById("clarity-progressbar").setAttribute("aria-valuenow", String(score));
+
+      let summaryMsg = "High ambiguity — clarify P1 scope items before quoting.";
+      if (score >= 75) summaryMsg = "Strong clarity — ready to finalize deliverables and kickoff.";
+      else if (score >= 45) summaryMsg = "Moderate clarity — several decisions still marked To be confirmed.";
+      document.getElementById("clarity-summary-text").textContent = summaryMsg;
+
+      document.getElementById("count-missing").textContent = `${missingCount} Missing`;
+      document.getElementById("count-unclear").textContent = `${unclearCount} Unclear`;
+      document.getElementById("count-confirmed").textContent = `${confirmedCount} Confirmed`;
+
+      setupVersionDiffControls();
+      renderHighlightedRequest();
+      renderAuditLists();
+      renderDraftBrief();
+      renderChecklist();
+      renderQuestions();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderHighlightedRequest() {
+      const box = document.getElementById("highlighted-request-box");
+      const showHighlights = document.getElementById("toggle-highlights").checked;
+      let safeText = escapeHtml(currentAudit.rawText).replace(/\n/g, "<br>");
+
+      if (showHighlights && currentAudit.vagueFound.length > 0) {
+        currentAudit.vagueFound.forEach(v => {
+          const escapedTerm = escapeHtml(v.term).replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
+          const rx = new RegExp(`\\b(${escapedTerm})\\b`, "gi");
+          safeText = safeText.replace(rx, `<button type="button" class="vague-chip" onclick="showVagueDetail('${escapeHtml(v.term)}')">$1</button>`);
+        });
+      }
+      box.innerHTML = safeText;
+
+      const listEl = document.getElementById("vague-terms-list");
+      const detailEl = document.getElementById("vague-term-detail");
+      detailEl.classList.add("hidden");
+
+      if (currentAudit.vagueFound.length === 0) {
+        listEl.innerHTML = `<span class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">No subjective buzzwords detected</span>`;
+      } else {
+        listEl.innerHTML = currentAudit.vagueFound.map(v => `
+          <button type="button" onclick="showVagueDetail('${escapeHtml(v.term)}')" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-blush-50 hover:bg-blush-100 text-blush-600 border border-blush-100 transition">
+            "${escapeHtml(v.term)}"
+          </button>
+        `).join("");
+      }
+    }
+
+    function showVagueDetail(term) {
+      const found = currentAudit.vagueFound.find(v => v.term.toLowerCase() === term.toLowerCase());
+      const detailEl = document.getElementById("vague-term-detail");
+      if (found) {
+        detailEl.textContent = `Why "${found.term}" is risky: ${found.reason}`;
+        detailEl.classList.remove("hidden");
+      }
+    }
+
+    function renderAuditLists() {
+      const buckets = {
+        missing: document.getElementById("list-missing"),
+        unclear: document.getElementById("list-unclear"),
+        confirmed: document.getElementById("list-confirmed")
+      };
+
+      const styles = {
+        missing: {
+          border: "border-l-4 border-l-rose-500 bg-rose-50/40 border border-rose-100",
+          badge: "bg-rose-100 text-rose-800 hover:bg-rose-200",
+          label: "Missing"
+        },
+        unclear: {
+          border: "border-l-4 border-l-amber-500 bg-amber-50/40 border border-amber-100",
+          badge: "bg-amber-100 text-amber-900 hover:bg-amber-200",
+          label: "Unclear"
+        },
+        confirmed: {
+          border: "border-l-4 border-l-emerald-500 bg-emerald-50/40 border border-emerald-100",
+          badge: "bg-emerald-100 text-emerald-800 hover:bg-emerald-200",
+          label: "Confirmed"
+        }
+      };
+
+      Object.keys(buckets).forEach(status => {
+        const subset = currentAudit.items.filter(i => i.status === status);
+        if (subset.length === 0) {
+          buckets[status].innerHTML = `<p class="text-xs text-lilac-muted italic py-1.5 px-3 rounded-lg bg-lilac-canvas">No items in this category.</p>`;
+          return;
+        }
+
+        buckets[status].innerHTML = subset.map(item => {
+          const st = styles[status];
+          const quoteHtml = item.quote
+            ? `<div class="mt-1.5 font-mono text-[11px] text-lilac-muted bg-white/80 px-2 py-1 rounded border border-lilac-border inline-block break-words max-w-full">QUOTED: "${escapeHtml(item.quote)}"</div>`
+            : `<div class="mt-1.5 font-mono text-[11px] text-rose-600/80">Not stated in client message — To be confirmed</div>`;
+
+          return `
+            <div class="p-3 rounded-xl ${st.border} flex items-start justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <button
+                    type="button"
+                    aria-label="Status ${st.label}. Click to cycle status."
+                    onclick="cycleItemStatus('${item.id}')"
+                    class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded ${st.badge} transition cursor-pointer"
+                  >
+                    ${st.label} ↻
+                  </button>
+                  <span class="font-mono text-[11px] text-lilac-muted">${escapeHtml(item.category)}</span>
+                </div>
+                <p
+                  contenteditable="true"
+                  aria-label="Editable finding text"
+                  onblur="updateItemText('${item.id}', this.innerText)"
+                  class="text-xs sm:text-sm font-medium text-lilac-ink focus:bg-white focus:px-1.5 focus:rounded break-words"
+                >${escapeHtml(item.text)}</p>
+                ${quoteHtml}
+              </div>
+              <button
+                type="button"
+                aria-label="Remove finding"
+                onclick="removeAuditItem('${item.id}')"
+                class="text-lilac-muted hover:text-rose-600 text-xs px-1.5 py-0.5 rounded shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+          `;
+        }).join("");
+      });
+    }
+
+    function syncDerivedFields() {
+      currentAudit.briefFields = buildBriefFields(currentAudit.items, currentAudit.domain);
+      currentAudit.checklist = buildChecklist(currentAudit.items);
+      currentAudit.questions = buildPrioritisedQuestions(currentAudit.items);
+      if (currentAudit.snapshots && currentAudit.snapshots.length > 0) {
+        currentAudit.snapshots[currentAudit.snapshots.length - 1] = createSnapshot(currentAudit);
+      }
+    }
+
+    function cycleItemStatus(id) {
+      const order = ["missing", "unclear", "confirmed"];
+      const item = currentAudit.items.find(i => i.id === id);
+      if (!item) return;
+      item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      syncDerivedFields();
+      renderAll();
+      saveAuditToHistory(currentAudit);
+    }
+
+    function updateItemText(id, newText) {
+      const item = currentAudit.items.find(i => i.id === id);
+      if (!item) return;
+      const cleaned = newText.trim();
+      if (cleaned) {
+        item.text = cleaned;
+        syncDerivedFields();
+        saveAuditToHistory(currentAudit);
+      }
+    }
+
+    function removeAuditItem(id) {
+      currentAudit.items = currentAudit.items.filter(i => i.id !== id);
+      syncDerivedFields();
+      renderAll();
+      saveAuditToHistory(currentAudit);
+    }
+
+    function promptAddAuditItem() {
+      const text = prompt("Enter a new scope requirement or missing decision:");
+      if (!text || !text.trim()) return;
+      currentAudit.items.push({
+        id: uid(),
+        status: "missing",
+        category: "Deliverables",
+        text: text.trim(),
+        quote: null
+      });
+      syncDerivedFields();
+      renderAll();
+      saveAuditToHistory(currentAudit);
+    }
+
+    function renderDraftBrief() {
+      const container = document.getElementById("brief-fields-container");
+      container.innerHTML = currentAudit.briefFields.map((field, idx) => {
+        const isTbc = field.value === "To be confirmed";
+        const fieldId = `brief-field-${idx}`;
+        return `
+          <div class="p-3 rounded-xl border border-lilac-border bg-lilac-canvas/60">
+            <label for="${fieldId}" class="block font-mono text-[11px] uppercase tracking-wider text-lilac-muted mb-1">${escapeHtml(field.label)}</label>
+            <input
+              id="${fieldId}"
+              type="text"
+              value="${escapeHtml(field.value)}"
+              onchange="updateBriefField(${idx}, this.value)"
+              class="w-full bg-white border border-lilac-border focus:border-orchid-500 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium ${isTbc ? 'text-blush-600 font-mono' : 'text-lilac-ink'}"
+            />
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateBriefField(idx, val) {
+      currentAudit.briefFields[idx].value = val.trim() || "To be confirmed";
+      if (currentAudit.snapshots && currentAudit.snapshots.length > 0) {
+        currentAudit.snapshots[currentAudit.snapshots.length - 1] = createSnapshot(currentAudit);
+      }
+      renderDraftBrief();
+      saveAuditToHistory(currentAudit);
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById("deliverables-checklist");
+      container.innerHTML = currentAudit.checklist.map((c, idx) => {
+        const isConfirmed = c.status === "Confirmed";
+        return `
+          <div class="flex items-start gap-2.5 p-2.5 rounded-xl border border-lilac-border bg-white">
+            <input
+              type="checkbox"
+              aria-label="Mark deliverable complete: ${escapeHtml(c.text)}"
+              ${c.done ? "checked" : ""}
+              onchange="toggleChecklistDone(${idx})"
+              class="mt-1 rounded text-orchid-600 focus:ring-orchid-500 shrink-0"
+            />
+            <div class="flex-1 min-w-0">
+              <p
+                contenteditable="true"
+                aria-label="Editable deliverable item"
+                onblur="updateChecklistText(${idx}, this.innerText)"
+                class="text-xs sm:text-sm ${c.done ? 'line-through text-lilac-muted' : 'text-lilac-ink'} break-words"
+              >${escapeHtml(c.text)}</p>
+            </div>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded shrink-0 ${isConfirmed ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blush-50 text-blush-600 border border-blush-100'}">
+              ${escapeHtml(c.status)}
+            </span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleChecklistDone(idx) {
+      currentAudit.checklist[idx].done = !currentAudit.checklist[idx].done;
+      renderChecklist();
+      saveAuditToHistory(currentAudit);
+    }
+
+    function updateChecklistText(idx, text) {
+      if (text.trim()) {
+        currentAudit.checklist[idx].text = text.trim();
+        saveAuditToHistory(currentAudit);
+      }
+    }
+
+    function addChecklistItem() {
+      const text = prompt("Add deliverable item:");
+      if (!text || !text.trim()) return;
+      currentAudit.checklist.push({
+        id: uid(),
+        text: text.trim(),
+        status: "To be confirmed",
+        done: false
+      });
+      renderChecklist();
+      saveAuditToHistory(currentAudit);
+    }
+
+    function renderQuestions() {
+      const listEl = document.getElementById("prioritised-questions-list");
+      const msgBox = document.getElementById("editable-client-message");
+
+      if (currentAudit.questions.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 p-3 rounded-xl">All key requirements are confirmed! No open questions remaining.</p>`;
+        msgBox.value = "Hi! Thanks for sharing the project details—everything looks clear and ready for kickoff.";
+        return;
+      }
+
+      const pColors = {
+        P1: "bg-rose-100 text-rose-800 border-rose-200",
+        P2: "bg-orchid-600/10 text-orchid-700 border-orchid-500/20",
+        P3: "bg-lilac-soft text-lilac-muted border-lilac-border"
+      };
+
+      listEl.innerHTML = currentAudit.questions.map(q => `
+        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-lilac-canvas/70 border border-lilac-border">
+          <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded border shrink-0 ${pColors[q.priority]}">${q.priority}</span>
+          <p class="text-xs sm:text-sm text-lilac-ink leading-snug">${escapeHtml(q.text)}</p>
+        </div>
+      `).join("");
+
+      const lines = currentAudit.questions.map((q, i) => `${i + 1}. [${q.priority}] ${q.text}`).join("\n");
+      msgBox.value = `Hi! Thanks for reaching out about your project. Before we finalize the quote and timeline, could you clarify a few quick points?\n\n${lines}\n\nOnce confirmed, I'll lock in the exact scope and delivery schedule!`;
+    }
+
+    // ==================== RELIABLE CLIPBOARD COPY + PORTABLE EXPORT (MD & JSON) ====================
+    function copyTextToClipboard(text, successMsg) {
+      if (!text) {
+        showToast("Nothing to copy yet.");
+        return;
+      }
+
+      const fallbackCopy = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "0";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        try {
+          const ok = document.execCommand("copy");
+          showToast(ok ? successMsg : "Long-press the text box to copy manually.");
+        } catch {
+          showToast("Long-press the text box to copy manually.");
+        }
+        document.body.removeChild(ta);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function copyDraftBrief() {
+      if (!currentAudit) return;
+      const fieldsTxt = currentAudit.briefFields.map(f => `- ${f.label}: ${f.value}`).join("\n");
+      const checkTxt = currentAudit.checklist.map(c => `- [${c.done ? "x" : " "}] (${c.status}) ${c.text}`).join("\n");
+      const full = `PROJECT BRIEF (v${currentAudit.version} — ${currentAudit.domain})\n${fieldsTxt}\n\nDELIVERABLES CHECKLIST\n${checkTxt}`;
+      copyTextToClipboard(full, "Draft brief & checklist copied!");
+    }
+
+    function copyPrioritisedQuestionsOnly() {
+      if (!currentAudit) return;
+      if (!currentAudit.questions || currentAudit.questions.length === 0) {
+        showToast("No open questions to copy.");
+        return;
+      }
+      const listTxt = currentAudit.questions.map((q, i) => `${i + 1}. [${q.priority}] ${q.text}`).join("\n");
+      copyTextToClipboard(listTxt, "Prioritised questions list copied!");
+    }
+
+    function copyClientQuestions() {
+      const txt = document.getElementById("editable-client-message").value;
+      copyTextToClipboard(txt, "Client follow-up message copied!");
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportMarkdown() {
+      if (!currentAudit) return;
+      const fieldsMd = currentAudit.briefFields.map(f => `- **${f.label}:** ${f.value}`).join("\n");
+      const auditMd = currentAudit.items.map(i =>
+        `- **[${i.status.toUpperCase()}] (${i.category})** ${i.text}${i.quote ? ` — \`QUOTED: "${i.quote}"\`` : " — *To be confirmed*"}`
+      ).join("\n");
+      const checkMd = currentAudit.checklist.map(c => `- [${c.done ? "x" : " "}] **(${c.status})** ${c.text}`).join("\n");
+      const qMd = currentAudit.questions.length
+        ? currentAudit.questions.map((q, idx) => `${idx + 1}. **[${q.priority}]** ${q.text}`).join("\n")
+        : "_No open questions remaining._";
+
+      const md = [
+        `# Project Brief — ${currentAudit.domain} (v${currentAudit.version})`,
+        `_Generated by BriefReady on ${currentAudit.timestamp}_`,
+        ``,
+        `## 1. Original Client Request`,
+        `> ${currentAudit.rawText.replace(/\n/g, "\n> ")}`,
+        ``,
+        `## 2. Structured Brief Summary`,
+        fieldsMd,
+        ``,
+        `## 3. Scope Audit (Evidence-Grounded)`,
+        auditMd,
+        ``,
+        `## 4. Deliverables Checklist`,
+        checkMd,
+        ``,
+        `## 5. Prioritised Client Follow-Up Questions`,
+        qMd
+      ].join("\n");
+
+      triggerDownload(`briefready-v${currentAudit.version}.md`, md, "text/markdown;charset=utf-8");
+      showToast(`Exported briefready-v${currentAudit.version}.md`);
+    }
+
+    function exportJSON() {
+      if (!currentAudit) return;
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        generator: "BriefReady No-Guess Engine v3",
+        brief: currentAudit
+      };
+      triggerDownload(`briefready-v${currentAudit.version}.json`, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+      showToast(`Exported briefready-v${currentAudit.version}.json`);
+    }
+
+    // ==================== HISTORY (AUTO-SAVE & SELECTIVE DELETE) ====================
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function setHistory(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      updateHistoryBadge();
+    }
+
+    function updateHistoryBadge() {
+      document.getElementById("history-count-badge").textContent = getHistory().length;
+    }
+
+    function saveAuditToHistory(audit) {
+      const list = getHistory();
+      const idx = list.findIndex(item => item.id === audit.id);
+      if (idx >= 0) {
+        list[idx] = audit;
+      } else {
+        list.unshift(audit);
+      }
+      setHistory(list);
+    }
+
+    function renderHistory() {
+      const list = getHistory();
+      const emptyEl = document.getElementById("history-empty-state");
+      const container = document.getElementById("history-list");
+
+      if (list.length === 0) {
+        emptyEl.classList.remove("hidden");
+        container.innerHTML = "";
+        selectMode = false;
+        selectedIds.clear();
+        updateSelectToolbar();
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      container.innerHTML = list.map(item => {
+        const missing = item.items.filter(i => i.status === "missing").length;
+        const unclear = item.items.filter(i => i.status === "unclear").length;
+        const confirmed = item.items.filter(i => i.status === "confirmed").length;
+        const checked = selectedIds.has(item.id);
+        const snapCount = item.snapshots ? item.snapshots.length : 1;
+
+        return `
+          <div class="paper-card rounded-2xl p-4 sm:p-5 flex items-start justify-between gap-3 transition ${checked ? 'ring-2 ring-orchid-500 bg-lilac-soft/40' : ''}">
+            <div class="flex items-start gap-3 min-w-0 flex-1">
+              ${selectMode ? `
+                <input
+                  type="checkbox"
+                  aria-label="Select saved brief from ${escapeHtml(item.timestamp)}"
+                  ${checked ? "checked" : ""}
+                  onchange="toggleHistorySelection('${item.id}')"
+                  class="mt-1 w-4 h-4 rounded text-orchid-600 focus:ring-orchid-500 shrink-0"
+                />
+              ` : ""}
+              <div class="min-w-0 flex-1 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orchid-600 text-white">v${item.version}</span>
+                  <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-lilac-soft text-orchid-700 border border-lilac-border">${escapeHtml(item.domain || "General")}</span>
+                  <span class="font-mono text-xs text-lilac-muted">${escapeHtml(item.timestamp)}</span>
+                  ${snapCount > 1 ? `<span class="font-mono text-[11px] px-2 py-0.5 rounded bg-purple-50 text-purple-700">${snapCount} snapshots</span>` : ""}
+                  <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-rose-50 text-rose-700">${missing} Missing</span>
+                  <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-amber-50 text-amber-800">${unclear} Unclear</span>
+                  <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">${confirmed} Confirmed</span>
+                </div>
+                <p class="text-xs sm:text-sm text-lilac-ink line-clamp-2 break-words">${escapeHtml(item.rawText)}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="restoreHistoryItem('${item.id}')"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-lilac-soft hover:bg-blush-100 text-orchid-700 border border-lilac-border transition"
+              >
+                Open
+              </button>
+              <button
+                type="button"
+                aria-label="Delete saved brief"
+                onclick="deleteSingleHistory('${item.id}')"
+                class="p-2 rounded-lg text-lilac-muted hover:text-rose-600 hover:bg-rose-50 transition"
+              >
+                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleSelectMode() {
+      selectMode = !selectMode;
+      selectedIds.clear();
+      updateSelectToolbar();
+      renderHistory();
+    }
+
+    function toggleHistorySelection(id) {
+      if (selectedIds.has(id)) selectedIds.delete(id);
+      else selectedIds.add(id);
+      updateSelectToolbar();
+      renderHistory();
+    }
+
+    function updateSelectToolbar() {
+      const btnSelect = document.getElementById("btn-toggle-select");
+      const btnDel = document.getElementById("btn-delete-selected");
+      document.getElementById("selected-count").textContent = selectedIds.size;
+
+      btnSelect.textContent = selectMode ? "Cancel" : "Select";
+      if (selectMode && selectedIds.size > 0) {
+        btnDel.classList.remove("hidden");
+      } else {
+        btnDel.classList.add("hidden");
+      }
+    }
+
+    function deleteSingleHistory(id) {
+      const updated = getHistory().filter(item => item.id !== id);
+      selectedIds.delete(id);
+      setHistory(updated);
+      updateSelectToolbar();
+      renderHistory();
+      showToast("Entry deleted");
+    }
+
+    function deleteSelectedHistory() {
+      if (selectedIds.size === 0) return;
+      const updated = getHistory().filter(item => !selectedIds.has(item.id));
+      selectedIds.clear();
+      selectMode = false;
+      setHistory(updated);
+      updateSelectToolbar();
+      renderHistory();
+      showToast("Selected entries deleted");
+    }
+
+    function restoreHistoryItem(id) {
+      const found = getHistory().find(item => item.id === id);
+      if (!found) return;
+      currentAudit = JSON.parse(JSON.stringify(found));
+      if (!currentAudit.snapshots || currentAudit.snapshots.length === 0) {
+        currentAudit.snapshots = [createSnapshot(currentAudit)];
+      }
+      document.getElementById("client-input").value = currentAudit.rawText;
+      document.getElementById("results-workspace").classList.remove("hidden");
+      document.getElementById("btn-reset").classList.remove("hidden");
+      switchPage("home");
+      renderAll();
+      showToast("Loaded brief from History");
+    }
+
+    function uid() {
+      return "id_" + Math.random().toString(36).slice(2, 9);
+    }
+
+    updateHistoryBadge();
+  </script>
+</body>
+</html>
